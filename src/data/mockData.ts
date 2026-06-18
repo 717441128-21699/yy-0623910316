@@ -10,7 +10,7 @@ export const mockKeywords: KeywordConfig[] = [
   { id: '7', name: 'WW科技', type: 'competitor' },
 ]
 
-const generateDanmakus = (topicId: string, count: number): Danmaku[] => {
+const generateDanmakus = (topicId: string, count: number, startTime: string): Danmaku[] => {
   const danmakuTemplates = [
     { content: '这价格也太贵了吧，别家便宜好几百', category: 'price' as const, sentiment: 'negative' as const },
     { content: '刚买的就降价了，能不能补差价？', category: 'price' as const, sentiment: 'negative' as const },
@@ -27,16 +27,21 @@ const generateDanmakus = (topicId: string, count: number): Danmaku[] => {
   ]
   
   const userNames = ['小明', '阿华', '飞飞', '大强', '小雪', '阿杰', '小林', '美美', '小刚', '静静']
+  const [startHour, startMin, startSec = 0] = startTime.split(':').map(Number)
+  const startTotalSeconds = startHour * 3600 + startMin * 60 + startSec
   
   return Array.from({ length: count }, (_, i) => {
     const template = danmakuTemplates[i % danmakuTemplates.length]
-    const minutes = Math.floor(Math.random() * 120)
-    const seconds = Math.floor(Math.random() * 60)
+    const offsetSeconds = Math.floor(Math.random() * 3600)
+    const totalSeconds = startTotalSeconds + offsetSeconds
+    const h = Math.floor(totalSeconds / 3600) % 24
+    const m = Math.floor((totalSeconds % 3600) / 60)
+    const s = totalSeconds % 60
     return {
       id: `${topicId}-danmaku-${i}`,
       content: template.content,
-      timestamp: new Date(Date.now() - minutes * 60000 - seconds * 1000).toISOString(),
-      timePoint: `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`,
+      timestamp: new Date(Date.now() - (3600 - offsetSeconds) * 1000).toISOString(),
+      timePoint: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`,
       sentiment: template.sentiment,
       category: template.category,
       userId: `user-${Math.floor(Math.random() * 1000)}`,
@@ -58,7 +63,7 @@ export const mockTopics: Topic[] = [
     relatedAnchorSpeech: '主播介绍Pro Max 2024售价5999元起',
     relatedProduct: 'Pro Max 2024 256G',
     categoryStats: { price: 156, quality: 42, opinion: 89, spam: 41 },
-    danmakus: generateDanmakus('topic-1', 20),
+    danmakus: generateDanmakus('topic-1', 20, '20:15:30'),
     isFermenting: true,
     fermentGrowth: 35,
   },
@@ -74,7 +79,7 @@ export const mockTopics: Topic[] = [
     relatedAnchorSpeech: '主播介绍代言人张三拍摄的广告片',
     relatedProduct: '品牌形象代言',
     categoryStats: { price: 23, quality: 15, opinion: 378, spam: 96 },
-    danmakus: generateDanmakus('topic-2', 20),
+    danmakus: generateDanmakus('topic-2', 20, '19:30:15'),
     isFermenting: true,
     fermentGrowth: 58,
   },
@@ -90,7 +95,7 @@ export const mockTopics: Topic[] = [
     relatedAnchorSpeech: '主播展示手机屏幕显示效果',
     relatedProduct: 'XX手机 全系列',
     categoryStats: { price: 12, quality: 128, opinion: 31, spam: 18 },
-    danmakus: generateDanmakus('topic-3', 15),
+    danmakus: generateDanmakus('topic-3', 15, '21:02:18'),
   },
   {
     id: 'topic-4',
@@ -104,7 +109,7 @@ export const mockTopics: Topic[] = [
     relatedAnchorSpeech: '主播对比竞品YY品牌',
     relatedProduct: '竞品对比环节',
     categoryStats: { price: 45, quality: 67, opinion: 102, spam: 678 },
-    danmakus: generateDanmakus('topic-4', 25),
+    danmakus: generateDanmakus('topic-4', 25, '21:30:00'),
   },
   {
     id: 'topic-5',
@@ -118,7 +123,7 @@ export const mockTopics: Topic[] = [
     relatedAnchorSpeech: '主播介绍ZZ系列续航能力',
     relatedProduct: 'ZZ系列 5G',
     categoryStats: { price: 8, quality: 89, opinion: 45, spam: 14 },
-    danmakus: generateDanmakus('topic-5', 12),
+    danmakus: generateDanmakus('topic-5', 12, '20:55:10'),
   },
 ]
 

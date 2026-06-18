@@ -77,17 +77,13 @@ const OnboardingPage: React.FC = () => {
       return
     }
     console.log('[Onboarding] 添加关键词:', newKeyword, type)
-    const newId = addKeyword({
+    addKeyword({
       name: newKeyword.trim(),
       type
     })
-    // 确保新添加的关键词默认选中
-    if (!selectedKeywords.includes(newId)) {
-      toggleKeyword(newId)
-    }
     setNewKeyword('')
     setShowAddInput(null)
-  }, [newKeyword, addKeyword, selectedKeywords, toggleKeyword])
+  }, [newKeyword, addKeyword])
 
   const handleRemoveKeyword = useCallback((e, id: string) => {
     e.stopPropagation()

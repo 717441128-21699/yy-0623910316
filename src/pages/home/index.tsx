@@ -16,8 +16,6 @@ const HomePage: React.FC = () => {
     keywords,
     selectedKeywords,
     topics,
-    sentimentStats,
-    riskDanmakus,
   } = useAppStore()
 
   const filteredTopics = useAppStore(state => state.getFilteredTopics())
@@ -48,40 +46,48 @@ const HomePage: React.FC = () => {
   const handleAddFollow = useCallback((danmaku: Danmaku) => {
     const topic = findTopicForDanmaku(danmaku)
     
-    console.log('[HomePage] 添加跟进:', danmaku.content, '话题:', topic?.title || '未知')
+    if (!topic) {
+      Taro.showToast({
+        title: '未找到关联话题',
+        icon: 'none'
+      })
+      return
+    }
+    
+    if (!topic.relatedAnchorSpeech || !topic.relatedProduct) {
+      Taro.showToast({
+        title: '该弹幕缺少关联信息',
+        icon: 'none'
+      })
+      return
+    }
+    
+    console.log('[HomePage] 添加跟进:', danmaku.content, '话题:', topic.title)
     
     addFollowUp({
       danmakuId: danmaku.id,
-      topicId: topic?.id || 'unknown',
-      topicTitle: topic?.title || '未分类话题',
+      topicId: topic.id,
+      topicTitle: topic.title,
       danmakuContent: danmaku.content,
       category: danmaku.category,
       riskLevel: danmaku.sentiment === 'negative' ? 'high' : 'medium',
       responseScript: '',
       department: '',
       deadline: dayjs().add(1, 'day').format('YYYY-MM-DD 18:00'),
-      relatedAnchorSpeech: topic?.relatedAnchorSpeech,
-      relatedProduct: topic?.relatedProduct,
+      relatedAnchorSpeech: topic.relatedAnchorSpeech,
+      relatedProduct: topic.relatedProduct,
       timePoint: danmaku.timePoint,
-      isFermenting: topic?.isFermenting,
-      fermentGrowth: topic?.fermentGrowth,
+      isFermenting: topic.isFermenting,
+      fermentGrowth: topic.fermentGrowth,
     })
   }, [findTopicForDanmaku, addFollowUp])
 
   const activeKeywordsCount = selectedKeywords.length
   const startTime = dayjs().subtract(2, 'hour').format('HH:mm')
 
-  const displayTopics = useMemo(() => 
-    filteredTopics.length > 0 ? filteredTopics : topics.slice(0, 3)
-  , [filteredTopics, topics])
-
-  const displayStats = useMemo(() => 
-    filteredTopics.length > 0 ? filteredStats : sentimentStats
-  , [filteredTopics, filteredStats, sentimentStats])
-
-  const displayDanmakus = useMemo(() => 
-    filteredTopics.length > 0 ? filteredRiskDanmakus : riskDanmakus
-  , [filteredTopics, filteredRiskDanmakus, riskDanmakus])
+  const displayTopics = useMemo(() => filteredTopics, [filteredTopics])
+  const displayStats = useMemo(() => filteredStats, [filteredTopics, filteredStats])
+  const displayDanmakus = useMemo(() => filteredRiskDanmakus, [filteredTopics, filteredRiskDanmakus])
 
   return (
     <View className={styles.page}>

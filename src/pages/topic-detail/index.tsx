@@ -129,7 +129,9 @@ const TopicDetailPage: React.FC = () => {
     if (selectedSegment !== null && timeSegments[selectedSegment]) {
       const segment = timeSegments[selectedSegment]
       danmakus = danmakus.filter(d => {
-        const [h, m] = d.timePoint.split(':').map(Number)
+        const parts = d.timePoint.split(':')
+        const h = parseInt(parts[0], 10)
+        const m = parseInt(parts[1], 10)
         const totalMinutes = h * 60 + m
         return totalMinutes >= segment.startMinutes && totalMinutes < segment.endMinutes
       })

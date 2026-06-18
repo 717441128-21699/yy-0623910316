@@ -225,20 +225,14 @@ export const useAppStore = create<AppState>((set, get) => {
     getFilteredRiskDanmakus: () => {
       const state = get()
       const filteredTopics = state.getFilteredTopics()
-      const topicIds = filteredTopics.map(t => t.id)
       
       const danmakus: Danmaku[] = []
       filteredTopics.forEach(topic => {
-        const negativeDanmakus = topic.danmakus.filter(d => d.sentiment === 'negative')
-        danmakus.push(...negativeDanmakus.slice(0, 2))
+        if (topic.relatedAnchorSpeech && topic.relatedProduct) {
+          const negativeDanmakus = topic.danmakus.filter(d => d.sentiment === 'negative')
+          danmakus.push(...negativeDanmakus.slice(0, 2))
+        }
       })
-      
-      if (danmakus.length < 5) {
-        const remaining = state.riskDanmakus.filter(d => 
-          !danmakus.some(dm => dm.id === d.id)
-        )
-        danmakus.push(...remaining.slice(0, 5 - danmakus.length))
-      }
       
       return danmakus.slice(0, 5)
     },
