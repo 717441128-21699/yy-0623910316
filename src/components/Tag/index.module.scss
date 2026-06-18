@@ -1,0 +1,25 @@
+@use '@/styles/variables.scss' as *;
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-xs;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.sm {
+  padding: 4rpx 12rpx;
+  font-size: $font-size-xs;
+}
+
+.md {
+  padding: 6rpx 16rpx;
+  font-size: $font-size-sm;
+}
+
+.lg {
+  padding: 8rpx 20rpx;
+  font-size: $font-size-md;
+}

@@ -1,0 +1,305 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background-color: $color-bg-page;
+  padding-bottom: 120rpx;
+}
+
+.content {
+  padding: $spacing-md $page-padding;
+}
+
+.section {
+  margin-bottom: $spacing-xl;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.sectionDesc {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+/* 发酵追踪卡片 */
+.fermentCard {
+  background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  border-left: 8rpx solid $color-error;
+}
+
+.fermentCard.warning {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border-left-color: $color-warning;
+}
+
+.fermentCard.success {
+  background: linear-gradient(135deg, #F0FDF4 0%, #D1FAE5 100%);
+  border-left-color: $color-success;
+}
+
+.fermentHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.fermentTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  flex: 1;
+  margin-right: $spacing-md;
+}
+
+.fermentGrowth {
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-error;
+
+  &.down {
+    color: $color-success;
+  }
+}
+
+.fermentStats {
+  display: flex;
+  gap: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.fermentStat {
+  display: flex;
+  flex-direction: column;
+}
+
+.fermentStatLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.fermentStatValue {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.fermentFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fermentStatus {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-sm;
+
+  &.continuing {
+    color: $color-error;
+  }
+
+  &.subsiding {
+    color: $color-success;
+  }
+}
+
+.statusDot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: $radius-round;
+  background-color: currentColor;
+  animation: pulse 2s infinite;
+}
+
+/* 关键词配置 */
+.keywordSection {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.keywordType {
+  margin-bottom: $spacing-lg;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.keywordTypeHeader {
+  display: flex;
+  align-items: center;
+  margin-bottom: $spacing-md;
+}
+
+.keywordTypeDot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: $radius-round;
+  margin-right: $spacing-sm;
+}
+
+.keywordTypeTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.keywordTypeCount {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-left: $spacing-sm;
+}
+
+.keywordList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.keywordItem {
+  display: inline-flex;
+  align-items: center;
+  padding: $spacing-sm $spacing-md;
+  background-color: $color-bg-page;
+  border: 2rpx solid transparent;
+  border-radius: $radius-button;
+  transition: all $transition-base ease;
+
+  &.active {
+    background-color: rgba(30, 58, 138, 0.1);
+    border-color: $color-primary;
+  }
+}
+
+.keywordText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+
+  .active & {
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.keywordDelete {
+  margin-left: $spacing-xs;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  width: 32rpx;
+  height: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:active {
+    color: $color-error;
+  }
+}
+
+.addKeywordBtn {
+  @include button-reset;
+  height: 64rpx;
+  padding: 0 $spacing-md;
+  background-color: transparent;
+  border: 2rpx dashed $color-border;
+  border-radius: $radius-button;
+  color: $color-text-tertiary;
+  font-size: $font-size-sm;
+
+  &:active {
+    border-color: $color-primary;
+    color: $color-primary;
+  }
+}
+
+/* 设置项 */
+.settingsList {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  box-shadow: $shadow-card;
+}
+
+.settingItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-lg;
+  border-bottom: 1rpx solid $color-divider;
+  transition: background-color $transition-fast ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:active {
+    background-color: $color-bg-hover;
+  }
+}
+
+.settingLeft {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.settingIcon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-md;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+}
+
+.settingInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.settingTitle {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.settingDesc {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+.settingRight {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  color: $color-text-tertiary;
+  font-size: $font-size-sm;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 80rpx 0;
+  color: $color-text-tertiary;
+  font-size: $font-size-md;
+}
