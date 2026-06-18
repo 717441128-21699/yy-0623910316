@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useMemo } from 'react'
 import { View, Text, Button, Input, PullDownRefresh } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import classnames from 'classnames'
@@ -7,16 +7,18 @@ import Tag from '@/components/Tag'
 import { useAppStore } from '@/store/useStore'
 import { getKeywordTypeLabel, getKeywordTypeColor, getRiskLevelColor, getRiskLevelLabel } from '@/utils'
 import { departmentOptions } from '@/data/mockData'
-import type { KeywordConfig } from '@/types'
+import type { KeywordConfig, FermentInfo } from '@/types'
 
 const MinePage: React.FC = () => {
   const {
     keywords,
     selectedKeywords,
     fermentInfos,
+    followUpItems,
     toggleKeyword,
     removeKeyword,
-    addKeyword
+    addKeyword,
+    getFilteredFermentInfos
   } = useAppStore()
 
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -115,8 +117,35 @@ const MinePage: React.FC = () => {
     { icon: '⚙️', title: '系统设置', desc: '通用设置与帮助中心', color: '#F3E8FF' },
   ]
 
-  const continuingFerments = fermentInfos.filter(f => f.isContinuing)
-  const subsidingFerments = fermentInfos.filter(f => !f.isContinuing)
+  const getFollowUpCountForTopic = useCallback((topicId: string) => {
+    return followUpItems.filter(f => f.topicId === topicId).length
+  }, [followUpItems])
+
+  const getFirstFollowUpForTopic = useCallback((topicId: string) => {
+    return followUpItems.find(f => f.topicId === topicId)
+  }, [followUpItems])
+
+  const handleFermentClick = useCallback((info: FermentInfo) => {
+    console.log('[MinePage] 点击发酵追踪:', info.topicId, info.topicTitle)
+    const firstFollowUp = getFirstFollowUpForTopic(info.topicId)
+    if (firstFollowUp) {
+      // 如果有跟进项，跳转到跟进详情
+      Taro.navigateTo({
+        url: `/pages/risk-detail/index?id=${firstFollowUp.id}`
+      })
+    } else {
+      // 如果没有跟进项，跳转到话题详情
+      Taro.navigateTo({
+        url: `/pages/topic-detail/index?id=${info.topicId}`
+      })
+    }
+  }, [getFirstFollowUpForTopic])
+
+  const filteredFermentInfos = getFilteredFermentInfos()
+  const displayFermentInfos = filteredFermentInfos.length > 0 ? filteredFermentInfos : fermentInfos
+
+  const continuingFerments = displayFermentInfos.filter(f => f.isContinuing)
+  const subsidingFerments = displayFermentInfos.filter(f => !f.isContinuing)
 
   return (
     <View className={styles.page}>
@@ -136,53 +165,68 @@ const MinePage: React.FC = () => {
               </View>
             </View>
 
-            {fermentInfos.length > 0 ? (
-              fermentInfos.map(info => (
-                <View
-                  key={info.id}
-                  className={classnames(
-                    styles.fermentCard,
-                    !info.isContinuing && info.growthRate < 0 && styles.success,
-                    !info.isContinuing && info.growthRate >= 0 && styles.warning
-                  )}
-                >
-                  <View className={styles.fermentHeader}>
-                    <Text className={styles.fermentTitle}>{info.topicTitle}</Text>
-                    <Text
-                      className={classnames(
-                        styles.fermentGrowth,
-                        info.growthRate < 0 && styles.down
-                      )}
-                    >
-                      {info.growthRate > 0 ? '↑' : '↓'} {Math.abs(info.growthRate)}%
-                    </Text>
-                  </View>
-                  <View className={styles.fermentStats}>
-                    <View className={styles.fermentStat}>
-                      <Text className={styles.fermentStatLabel}>昨日弹幕</Text>
-                      <Text className={styles.fermentStatValue}>{info.yesterdayCount}</Text>
+            {displayFermentInfos.length > 0 ? (
+              displayFermentInfos.map(info => {
+                const followUpCount = getFollowUpCountForTopic(info.topicId)
+                return (
+                  <View
+                    key={info.id}
+                    className={classnames(
+                      styles.fermentCard,
+                      !info.isContinuing && info.growthRate < 0 && styles.success,
+                      !info.isContinuing && info.growthRate >= 0 && styles.warning
+                    )}
+                    onClick={() => handleFermentClick(info)}
+                  >
+                    <View className={styles.fermentHeader}>
+                      <Text className={styles.fermentTitle}>{info.topicTitle}</Text>
+                      <Text
+                        className={classnames(
+                          styles.fermentGrowth,
+                          info.growthRate < 0 && styles.down
+                        )}
+                      >
+                        {info.growthRate > 0 ? '↑' : '↓'} {Math.abs(info.growthRate)}%
+                      </Text>
                     </View>
-                    <View className={styles.fermentStat}>
-                      <Text className={styles.fermentStatLabel}>今日弹幕</Text>
-                      <Text className={styles.fermentStatValue}>{info.todayCount}</Text>
+                    <View className={styles.fermentStats}>
+                      <View className={styles.fermentStat}>
+                        <Text className={styles.fermentStatLabel}>昨日弹幕</Text>
+                        <Text className={styles.fermentStatValue}>{info.yesterdayCount}</Text>
+                      </View>
+                      <View className={styles.fermentStat}>
+                        <Text className={styles.fermentStatLabel}>今日弹幕</Text>
+                        <Text className={styles.fermentStatValue}>{info.todayCount}</Text>
+                      </View>
+                      <View className={styles.fermentStat}>
+                        <Text className={styles.fermentStatLabel}>跟进项</Text>
+                        <Text className={styles.fermentStatValue}>{followUpCount}</Text>
+                      </View>
                     </View>
-                  </View>
-                  <View className={styles.fermentFooter}>
-                    <View className={classnames(
-                      styles.fermentStatus,
-                      info.isContinuing ? styles.continuing : styles.subsiding
-                    )}>
-                      <View className={styles.statusDot} />
-                      <Text>{info.isContinuing ? '仍在发酵，需要关注' : '趋势缓和，持续观察'}</Text>
+                    <View className={styles.fermentFooter}>
+                      <View className={classnames(
+                        styles.fermentStatus,
+                        info.isContinuing ? styles.continuing : styles.subsiding
+                      )}>
+                        <View className={styles.statusDot} />
+                        <Text>{info.isContinuing ? '仍在发酵，需要关注' : '趋势缓和，持续观察'}</Text>
+                      </View>
+                      <Tag
+                        text={getRiskLevelLabel(info.riskLevel)}
+                        bgColor={getRiskLevelColor(info.riskLevel)}
+                        size="sm"
+                      />
                     </View>
-                    <Tag
-                      text={getRiskLevelLabel(info.riskLevel)}
-                      bgColor={getRiskLevelColor(info.riskLevel)}
-                      size="sm"
-                    />
+                    {followUpCount > 0 && (
+                      <View className={styles.fermentFollowTip}>
+                        <Text className={styles.fermentFollowTipText}>
+                          查看 {followUpCount} 个跟进项 →
+                        </Text>
+                      </View>
+                    )}
                   </View>
-                </View>
-              ))
+                )
+              })
             ) : (
               <View className={styles.emptyState}>
                 <Text>昨日暂无发酵风险</Text>

@@ -47,6 +47,37 @@
   @include text-ellipsis;
 }
 
+.relatedInfo {
+  background-color: $color-bg-page;
+  border-radius: $radius-sm;
+  padding: $spacing-sm $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.relatedItem {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: $spacing-xs;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.relatedLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  flex-shrink: 0;
+  width: 120rpx;
+}
+
+.relatedValue {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  flex: 1;
+  line-height: 1.4;
+}
+
 .content {
   background-color: $color-bg-page;
   border-radius: $radius-md;

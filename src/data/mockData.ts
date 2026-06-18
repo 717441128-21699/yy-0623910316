@@ -200,6 +200,9 @@ export const mockFollowUpItems: FollowUpItem[] = [
     createdAt: new Date(Date.now() - 86400000).toISOString(),
     isFermenting: true,
     fermentGrowth: 25,
+    relatedAnchorSpeech: '主播介绍Pro Max 2024售价5999元起',
+    relatedProduct: 'Pro Max 2024 256G',
+    timePoint: '20:18:30',
   },
   {
     id: 'follow-2',
@@ -216,6 +219,9 @@ export const mockFollowUpItems: FollowUpItem[] = [
     createdAt: new Date(Date.now() - 43200000).toISOString(),
     isFermenting: true,
     fermentGrowth: 42,
+    relatedAnchorSpeech: '主播介绍代言人张三拍摄的广告片',
+    relatedProduct: '品牌形象代言',
+    timePoint: '19:45:20',
   },
   {
     id: 'follow-3',
@@ -230,6 +236,9 @@ export const mockFollowUpItems: FollowUpItem[] = [
     deadline: '2024-06-20 20:00',
     status: 'resolved',
     createdAt: new Date(Date.now() - 172800000).toISOString(),
+    relatedAnchorSpeech: '主播展示手机屏幕显示效果',
+    relatedProduct: 'XX手机 全系列',
+    timePoint: '21:08:15',
   },
 ]
 

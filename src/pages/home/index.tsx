@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useMemo } from 'react'
 import { View, Text, ScrollView, PullDownRefresh } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import styles from './index.module.scss'
@@ -6,19 +6,23 @@ import StatCard from '@/components/StatCard'
 import TopicCard from '@/components/TopicCard'
 import DanmakuItem from '@/components/DanmakuItem'
 import { useAppStore } from '@/store/useStore'
-import type { Danmaku } from '@/types'
+import type { Danmaku, Topic } from '@/types'
 import dayjs from 'dayjs'
 
 const HomePage: React.FC = () => {
   const {
-    sentimentStats,
-    topics,
-    riskDanmakus,
     currentLiveTitle,
     addFollowUp,
     keywords,
-    selectedKeywords
+    selectedKeywords,
+    topics,
+    sentimentStats,
+    riskDanmakus,
   } = useAppStore()
+
+  const filteredTopics = useAppStore(state => state.getFilteredTopics())
+  const filteredStats = useAppStore(state => state.getFilteredSentimentStats())
+  const filteredRiskDanmakus = useAppStore(state => state.getFilteredRiskDanmakus())
 
   const [isRefreshing, setIsRefreshing] = useState(false)
 
@@ -35,25 +39,49 @@ const HomePage: React.FC = () => {
     }, 1500)
   }, [])
 
-  const handleAddFollow = useCallback((danmaku: Danmaku) => {
-    const topic = topics.find(t =>
+  const findTopicForDanmaku = useCallback((danmaku: Danmaku): Topic | undefined => {
+    return topics.find(t =>
       t.danmakus.some(d => d.id === danmaku.id)
     )
+  }, [topics])
+
+  const handleAddFollow = useCallback((danmaku: Danmaku) => {
+    const topic = findTopicForDanmaku(danmaku)
+    
+    console.log('[HomePage] 添加跟进:', danmaku.content, '话题:', topic?.title || '未知')
+    
     addFollowUp({
       danmakuId: danmaku.id,
       topicId: topic?.id || 'unknown',
-      topicTitle: topic?.title || '未分类',
+      topicTitle: topic?.title || '未分类话题',
       danmakuContent: danmaku.content,
       category: danmaku.category,
       riskLevel: danmaku.sentiment === 'negative' ? 'high' : 'medium',
       responseScript: '',
       department: '',
       deadline: dayjs().add(1, 'day').format('YYYY-MM-DD 18:00'),
+      relatedAnchorSpeech: topic?.relatedAnchorSpeech,
+      relatedProduct: topic?.relatedProduct,
+      timePoint: danmaku.timePoint,
+      isFermenting: topic?.isFermenting,
+      fermentGrowth: topic?.fermentGrowth,
     })
-  }, [topics, addFollowUp])
+  }, [findTopicForDanmaku, addFollowUp])
 
   const activeKeywordsCount = selectedKeywords.length
   const startTime = dayjs().subtract(2, 'hour').format('HH:mm')
+
+  const displayTopics = useMemo(() => 
+    filteredTopics.length > 0 ? filteredTopics : topics.slice(0, 3)
+  , [filteredTopics, topics])
+
+  const displayStats = useMemo(() => 
+    filteredTopics.length > 0 ? filteredStats : sentimentStats
+  , [filteredTopics, filteredStats, sentimentStats])
+
+  const displayDanmakus = useMemo(() => 
+    filteredTopics.length > 0 ? filteredRiskDanmakus : riskDanmakus
+  , [filteredTopics, filteredRiskDanmakus, riskDanmakus])
 
   return (
     <View className={styles.page}>
@@ -83,16 +111,16 @@ const HomePage: React.FC = () => {
           <View className={styles.statsGrid}>
             <StatCard
               title="当前负面占比"
-              value={sentimentStats.negativeRatio}
+              value={filteredStats.negativeRatio}
               unit="%"
-              trend={sentimentStats.trend}
-              trendValue={sentimentStats.trendValue}
+              trend={filteredStats.trend}
+              trendValue={filteredStats.trendValue}
               trendLabel=" 较昨日"
               color="#EF4444"
             />
             <StatCard
               title="弹幕总数"
-              value={sentimentStats.totalDanmakuCount.toLocaleString()}
+              value={filteredStats.totalDanmakuCount.toLocaleString()}
               color="#1E3A8A"
             />
           </View>
@@ -100,7 +128,7 @@ const HomePage: React.FC = () => {
           <View className={styles.section}>
             <View className={styles.sectionHeader}>
               <Text className={styles.sectionTitle}>突增话题</Text>
-              <Text className={styles.sectionMore}>共{topics.length}个</Text>
+              <Text className={styles.sectionMore}>共{displayTopics.length}个</Text>
             </View>
             <ScrollView
               scrollX
@@ -108,11 +136,17 @@ const HomePage: React.FC = () => {
               showScrollbar={false}
             >
               <View className={styles.topicsContainer}>
-                {topics.map(topic => (
-                  <View key={topic.id} className={styles.topicCardWrapper}>
-                    <TopicCard topic={topic} />
+                {displayTopics.length > 0 ? (
+                  displayTopics.map(topic => (
+                    <View key={topic.id} className={styles.topicCardWrapper}>
+                      <TopicCard topic={topic} />
+                    </View>
+                  ))
+                ) : (
+                  <View className={styles.emptyState} style={{ width: '100%', padding: '60rpx 0' }}>
+                    <Text>暂无相关话题</Text>
                   </View>
-                ))}
+                )}
               </View>
             </ScrollView>
           </View>
@@ -123,8 +157,8 @@ const HomePage: React.FC = () => {
               <Text className={styles.sectionMore}>高风险</Text>
             </View>
             <View className={styles.danmakuList}>
-              {riskDanmakus.length > 0 ? (
-                riskDanmakus.slice(0, 5).map(danmaku => (
+              {displayDanmakus.length > 0 ? (
+                displayDanmakus.slice(0, 5).map(danmaku => (
                   <DanmakuItem
                     key={danmaku.id}
                     danmaku={danmaku}

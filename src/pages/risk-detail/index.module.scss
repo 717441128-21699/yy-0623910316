@@ -54,6 +54,43 @@
   line-height: $line-height-normal;
 }
 
+.relatedInfo {
+  margin-top: $spacing-md;
+  padding: $spacing-md;
+  background-color: $color-bg-page;
+  border-radius: $radius-md;
+}
+
+.relatedInfoTitle {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-sm;
+}
+
+.relatedInfoItem {
+  display: flex;
+  margin-bottom: $spacing-xs;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.relatedInfoLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  flex-shrink: 0;
+  width: 140rpx;
+}
+
+.relatedInfoValue {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  flex: 1;
+  line-height: 1.4;
+}
+
 /* 表单区域 */
 .formSection {
   background-color: $color-bg-card;

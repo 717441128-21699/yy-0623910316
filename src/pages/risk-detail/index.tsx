@@ -23,7 +23,7 @@ const RiskDetailPage: React.FC = () => {
   const router = useRouter()
   const riskId = router.params.id as string
 
-  const { getFollowUpById, updateFollowUp, updateFollowUpStatus } = useAppStore()
+  const { getFollowUpById, updateFollowUp, updateFollowUpStatus, deleteFollowUp } = useAppStore()
   const risk = getFollowUpById(riskId)
 
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -101,6 +101,8 @@ const RiskDetailPage: React.FC = () => {
       content: '确定要删除这条风险跟进项吗？',
       success: (res) => {
         if (res.confirm) {
+          console.log('[RiskDetail] 删除风险项:', riskId)
+          deleteFollowUp(riskId)
           Taro.showToast({
             title: '删除成功',
             icon: 'success'
@@ -111,7 +113,7 @@ const RiskDetailPage: React.FC = () => {
         }
       }
     })
-  }, [])
+  }, [riskId, deleteFollowUp])
 
   const footerButtons = useMemo(() => {
     if (!risk) return []
@@ -191,6 +193,30 @@ const RiskDetailPage: React.FC = () => {
               <Text className={styles.danmakuLabel}>风险弹幕内容</Text>
               <Text className={styles.danmakuText}>"{risk.danmakuContent}"</Text>
             </View>
+            
+            {(risk.timePoint || risk.relatedAnchorSpeech || risk.relatedProduct) && (
+              <View className={styles.relatedInfo}>
+                <Text className={styles.relatedInfoTitle}>关联信息</Text>
+                {risk.timePoint && (
+                  <View className={styles.relatedInfoItem}>
+                    <Text className={styles.relatedInfoLabel}>发生时间</Text>
+                    <Text className={styles.relatedInfoValue}>{risk.timePoint}</Text>
+                  </View>
+                )}
+                {risk.relatedAnchorSpeech && (
+                  <View className={styles.relatedInfoItem}>
+                    <Text className={styles.relatedInfoLabel}>关联口播</Text>
+                    <Text className={styles.relatedInfoValue}>{risk.relatedAnchorSpeech}</Text>
+                  </View>
+                )}
+                {risk.relatedProduct && (
+                  <View className={styles.relatedInfoItem}>
+                    <Text className={styles.relatedInfoLabel}>关联产品</Text>
+                    <Text className={styles.relatedInfoValue}>{risk.relatedProduct}</Text>
+                  </View>
+                )}
+              </View>
+            )}
           </View>
 
           {/* 表单区域 */}

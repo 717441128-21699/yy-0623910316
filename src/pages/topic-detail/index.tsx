@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react'
-import { View, Text, PullDownRefresh } from '@tarojs/components'
+import { View, Text, ScrollView, PullDownRefresh } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useRouter } from '@tarojs/taro'
 import classnames from 'classnames'
@@ -8,8 +8,57 @@ import Tag from '@/components/Tag'
 import DanmakuItem from '@/components/DanmakuItem'
 import { useAppStore } from '@/store/useStore'
 import { getCategoryLabel, getCategoryColor, getRiskLevelLabel, getRiskLevelColor } from '@/utils'
-import type { CategoryType, Danmaku } from '@/types'
+import type { CategoryType, Danmaku, Topic } from '@/types'
 import dayjs from 'dayjs'
+
+interface TimeSegment {
+  time: string
+  startMinutes: number
+  endMinutes: number
+  count: number
+  negativeCount: number
+}
+
+const generateTimeSegments = (topic: Topic): TimeSegment[] => {
+  const startTime = topic.startTime
+  const [startHour, startMin] = startTime.split(':').map(Number)
+  const startTotalMinutes = startHour * 60 + startMin
+  
+  const segments: TimeSegment[] = []
+  const totalSegments = 12
+  
+  const peakMinute = topic.peakTime
+    ? (parseInt(topic.peakTime.split(':')[0]) * 60 + parseInt(topic.peakTime.split(':')[1])) - startTotalMinutes
+    : 25
+  
+  for (let i = 0; i < totalSegments; i++) {
+    const segStart = i * 5
+    const segEnd = (i + 1) * 5
+    const midMinute = segStart + 2.5
+    
+    const distanceFromPeak = Math.abs(midMinute - peakMinute)
+    const peakFactor = Math.max(0, 1 - distanceFromPeak / 40)
+    const baseCount = Math.floor(topic.danmakuCount / totalSegments * (0.3 + peakFactor * 1.5))
+    const randomFactor = 0.7 + Math.random() * 0.6
+    const count = Math.floor(baseCount * randomFactor)
+    
+    const negativeRatio = topic.negativeRatio / 100
+    const negativeCount = Math.floor(count * (negativeRatio + (Math.random() - 0.5) * 0.2))
+    
+    const hour = Math.floor((startTotalMinutes + segStart) / 60)
+    const min = (startTotalMinutes + segStart) % 60
+    
+    segments.push({
+      time: `${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`,
+      startMinutes: startTotalMinutes + segStart,
+      endMinutes: startTotalMinutes + segEnd,
+      count: Math.max(5, count),
+      negativeCount: Math.max(2, negativeCount),
+    })
+  }
+  
+  return segments
+}
 
 const TopicDetailPage: React.FC = () => {
   const router = useRouter()
@@ -20,6 +69,16 @@ const TopicDetailPage: React.FC = () => {
 
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [activeCategory, setActiveCategory] = useState<CategoryType | 'all'>('all')
+  const [selectedSegment, setSelectedSegment] = useState<number | null>(null)
+
+  const timeSegments = useMemo(() => {
+    if (!topic) return []
+    return generateTimeSegments(topic)
+  }, [topic])
+
+  const maxCount = useMemo(() => {
+    return Math.max(...timeSegments.map(s => s.count), 1)
+  }, [timeSegments])
 
   const handleRefresh = useCallback(() => {
     console.log('[TopicDetail] 下拉刷新')
@@ -42,14 +101,42 @@ const TopicDetailPage: React.FC = () => {
       responseScript: '',
       department: '',
       deadline: dayjs().add(1, 'day').format('YYYY-MM-DD 18:00'),
+      relatedAnchorSpeech: topic.relatedAnchorSpeech,
+      relatedProduct: topic.relatedProduct,
+      timePoint: danmaku.timePoint,
+      isFermenting: topic.isFermenting,
+      fermentGrowth: topic.fermentGrowth,
     })
   }, [topic, addFollowUp])
 
+  const handleSegmentClick = useCallback((index: number) => {
+    console.log('[TopicDetail] 点击时间段:', index, timeSegments[index]?.time)
+    if (selectedSegment === index) {
+      setSelectedSegment(null)
+    } else {
+      setSelectedSegment(index)
+    }
+  }, [selectedSegment, timeSegments])
+
   const filteredDanmakus = useMemo(() => {
     if (!topic) return []
-    if (activeCategory === 'all') return topic.danmakus
-    return topic.danmakus.filter(d => d.category === activeCategory)
-  }, [topic, activeCategory])
+    let danmakus = topic.danmakus
+    
+    if (activeCategory !== 'all') {
+      danmakus = danmakus.filter(d => d.category === activeCategory)
+    }
+    
+    if (selectedSegment !== null && timeSegments[selectedSegment]) {
+      const segment = timeSegments[selectedSegment]
+      danmakus = danmakus.filter(d => {
+        const [h, m] = d.timePoint.split(':').map(Number)
+        const totalMinutes = h * 60 + m
+        return totalMinutes >= segment.startMinutes && totalMinutes < segment.endMinutes
+      })
+    }
+    
+    return danmakus
+  }, [topic, activeCategory, selectedSegment, timeSegments])
 
   const categoryStats = useMemo(() => {
     if (!topic) return []
@@ -87,6 +174,8 @@ const TopicDetailPage: React.FC = () => {
       </View>
     )
   }
+
+  const selectedSegmentInfo = selectedSegment !== null ? timeSegments[selectedSegment] : null
 
   return (
     <View className={styles.page}>
@@ -136,9 +225,67 @@ const TopicDetailPage: React.FC = () => {
             </View>
           </View>
 
+          {/* 时间段热度图 */}
+          <View className={styles.heatmapSection}>
+            <View className={styles.sectionHeader}>
+              <Text className={styles.sectionTitle}>时间段热度分布</Text>
+              <Text className={styles.sectionSubtitle}>
+                {selectedSegmentInfo
+                  ? `已选：${selectedSegmentInfo.time}（${selectedSegmentInfo.count}条，负面${Math.round(selectedSegmentInfo.negativeCount / selectedSegmentInfo.count * 100)}%）`
+                  : '点击时间段筛选弹幕'}
+              </Text>
+            </View>
+            <ScrollView scrollX className={styles.heatmapScroll}>
+              <View className={styles.heatmapChart}>
+                {timeSegments.map((segment, index) => {
+                  const height = (segment.count / maxCount) * 100
+                  const isSelected = selectedSegment === index
+                  return (
+                    <View
+                      key={index}
+                      className={styles.heatmapBarWrapper}
+                      onClick={() => handleSegmentClick(index)}
+                    >
+                      <View className={styles.heatmapBarContainer}>
+                        <View
+                          className={classnames(styles.heatmapBar, isSelected && styles.selected)}
+                          style={{ height: `${height}%` }}
+                        >
+                          <View
+                            className={styles.heatmapBarNegative}
+                            style={{ height: `${(segment.negativeCount / segment.count) * 100}%` }}
+                          />
+                        </View>
+                      </View>
+                      <Text className={styles.heatmapLabel}>{segment.time.split(':')[1]}</Text>
+                    </View>
+                  )
+                })}
+              </View>
+            </ScrollView>
+            <View className={styles.heatmapLegend}>
+              <View className={styles.heatmapLegendItem}>
+                <View className={styles.heatmapLegendDot} style={{ backgroundColor: '#FEE2E2' }} />
+                <Text className={styles.heatmapLegendText}>负面</Text>
+              </View>
+              <View className={styles.heatmapLegendItem}>
+                <View className={styles.heatmapLegendDot} style={{ backgroundColor: '#BFDBFE' }} />
+                <Text className={styles.heatmapLegendText}>中性/正面</Text>
+              </View>
+              {selectedSegment !== null && (
+                <Text
+                  className={styles.heatmapClear}
+                  onClick={() => setSelectedSegment(null)}
+                >
+                  清除筛选
+                </Text>
+              )}
+            </View>
+          </View>
+
           {/* 时间线 */}
           <View className={styles.timelineSection}>
-            <Text className={styles.sectionTitle}>时间线</Text>
+            <Text className={styles.sectionTitle}>关键时间点</Text>
             <View className={styles.timeline}>
               <View className={styles.timelineItem}>
                 <View className={styles.timelineDot} />
@@ -207,7 +354,16 @@ const TopicDetailPage: React.FC = () => {
 
           {/* 弹幕列表 */}
           <View className={styles.danmakuSection}>
-            <Text className={styles.sectionTitle}>弹幕详情</Text>
+            <View className={styles.sectionHeader}>
+              <Text className={styles.sectionTitle}>弹幕详情</Text>
+              {selectedSegmentInfo && (
+                <Tag
+                  text={`${selectedSegmentInfo.time} 时段`}
+                  bgColor="#3B82F6"
+                  size="sm"
+                />
+              )}
+            </View>
             <View className={styles.danmakuTabs}>
               {tabs.map(tab => (
                 <View
@@ -234,7 +390,9 @@ const TopicDetailPage: React.FC = () => {
               ))
             ) : (
               <View className={styles.emptyState}>
-                <Text>暂无该分类弹幕</Text>
+                <Text>
+                  {selectedSegmentInfo ? '该时段暂无此分类弹幕' : '暂无该分类弹幕'}
+                </Text>
               </View>
             )}
           </View>

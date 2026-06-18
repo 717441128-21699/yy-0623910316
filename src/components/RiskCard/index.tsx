@@ -65,6 +65,29 @@ const RiskCard: React.FC<RiskCardProps> = ({ item, onStatusChange, className }) 
         <Text className={styles.topicText}>{item.topicTitle}</Text>
       </View>
 
+      {(item.relatedAnchorSpeech || item.relatedProduct || item.timePoint) && (
+        <View className={styles.relatedInfo}>
+          {item.timePoint && (
+            <View className={styles.relatedItem}>
+              <Text className={styles.relatedLabel}>发生时间：</Text>
+              <Text className={styles.relatedValue}>{item.timePoint}</Text>
+            </View>
+          )}
+          {item.relatedAnchorSpeech && (
+            <View className={styles.relatedItem}>
+              <Text className={styles.relatedLabel}>关联口播：</Text>
+              <Text className={styles.relatedValue}>{item.relatedAnchorSpeech}</Text>
+            </View>
+          )}
+          {item.relatedProduct && (
+            <View className={styles.relatedItem}>
+              <Text className={styles.relatedLabel}>关联产品：</Text>
+              <Text className={styles.relatedValue}>{item.relatedProduct}</Text>
+            </View>
+          )}
+        </View>
+      )}
+
       <View className={styles.content}>
         <Text className={styles.contentText}>"{item.danmakuContent}"</Text>
       </View>

@@ -56,6 +56,9 @@ export interface FollowUpItem {
   createdAt: string
   isFermenting?: boolean
   fermentGrowth?: number
+  relatedAnchorSpeech?: string
+  relatedProduct?: string
+  timePoint?: string
 }
 
 export interface SentimentStats {

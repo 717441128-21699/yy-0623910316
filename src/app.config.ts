@@ -1,5 +1,6 @@
 export default defineAppConfig({
   pages: [
+    'pages/onboarding/index',
     'pages/home/index',
     'pages/follow/index',
     'pages/mine/index',

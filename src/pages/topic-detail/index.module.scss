@@ -254,3 +254,117 @@
   color: $color-text-tertiary;
   font-size: $font-size-md;
 }
+
+/* 时间段热度图 */
+.heatmapSection {
+  background-color: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.sectionHeader {
+  margin-bottom: $spacing-md;
+}
+
+.sectionSubtitle {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+.heatmapScroll {
+  width: 100%;
+  margin: 0 -$spacing-lg;
+  padding: 0 $spacing-lg;
+}
+
+.heatmapChart {
+  @include scroll-x-container;
+  height: 240rpx;
+  display: flex;
+  align-items: flex-end;
+  gap: 8rpx;
+  padding-bottom: $spacing-md;
+}
+
+.heatmapBarWrapper {
+  @include scroll-x-item(48rpx);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.heatmapBarContainer {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: $spacing-xs;
+}
+
+.heatmapBar {
+  width: 32rpx;
+  background: linear-gradient(180deg, #BFDBFE 0%, #60A5FA 100%);
+  border-radius: $radius-xs $radius-xs 0 0;
+  transition: all $transition-base ease;
+  position: relative;
+  overflow: hidden;
+  min-height: 8rpx;
+
+  &.selected {
+    width: 40rpx;
+    box-shadow: 0 0 16rpx rgba(59, 130, 246, 0.5);
+  }
+}
+
+.heatmapBarNegative {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, #FCA5A5 0%, #EF4444 100%);
+  border-radius: 0 0 $radius-xs $radius-xs;
+}
+
+.heatmapLabel {
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+  white-space: nowrap;
+}
+
+.heatmapLegend {
+  display: flex;
+  align-items: center;
+  gap: $spacing-lg;
+  padding-top: $spacing-sm;
+  border-top: 1rpx solid $color-divider;
+}
+
+.heatmapLegendItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.heatmapLegendDot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 4rpx;
+}
+
+.heatmapLegendText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.heatmapClear {
+  margin-left: auto;
+  font-size: $font-size-sm;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+}
